@@ -19,6 +19,7 @@
 
     <link rel="stylesheet"
           href="${pageContext.request.contextPath}/css/admin-dashboard.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profiles.css">
 </head>
 
 <body>
@@ -29,8 +30,30 @@
 
     <div class="welcome-section">
         <h1>Admin Dashboard</h1>
-        <p>Manage inactive problems and restore them when needed.</p>
+        <p>Manage member access and inactive problems.</p>
     </div>
+
+    <section id="members" class="inactive-problems">
+        <h2>Member access</h2>
+        <p>Deactivation blocks sign-in and hides the member from rankings. Submissions are preserved.</p>
+        <c:if test="${not empty profileNotice}">
+            <p role="status"><c:out value="${profileNotice}"/></p>
+        </c:if>
+        <c:if test="${empty members}"><p>No user profiles yet.</p></c:if>
+        <div class="member-list">
+            <c:forEach items="${members}" var="member">
+                <c:set var="actionLabel" value="${member.deactivated ? 'Reactivate' : 'Deactivate'}"/>
+                <form class="member-row" method="post"
+                      action="${pageContext.request.contextPath}/admin/users/${member.id}/${member.deactivated ? 'reactivate' : 'deactivate'}"
+                      onsubmit="return confirm(this.querySelector('button').textContent + ' for ' + this.querySelector('strong').textContent + '?')">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <strong><c:out value="${member.username}"/></strong>
+                    <span class="${member.deactivated ? 'paused' : 'enabled'}">${member.deactivated ? 'Inactive' : 'Active'}</span>
+                    <button type="submit" class="btn btn-sm ${member.deactivated ? 'btn-ghost' : 'btn-danger'}">${actionLabel} profile</button>
+                </form>
+            </c:forEach>
+        </div>
+    </section>
 
     <div class="inactive-problems">
 

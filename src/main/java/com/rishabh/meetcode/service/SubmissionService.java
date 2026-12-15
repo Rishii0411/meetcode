@@ -116,9 +116,8 @@ public class SubmissionService {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
 
-        String username = authentication.getName();
-
-        User user = userRepository.findByUsername(username)
+        AccountPrincipal account = (AccountPrincipal) authentication.getPrincipal();
+        User user = userRepository.findById(account.id()).filter(account::matches)
                 .orElseThrow(() ->
                         new RuntimeException("Logged-in user not found")
                 );

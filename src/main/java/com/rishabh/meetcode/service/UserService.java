@@ -32,6 +32,9 @@ public class UserService implements UserDetailsService {
 
         user.setPassword(encodedPassword);
 
+        user.setId(null);
+        user.setDeactivated(false);
+        user.setAccessRevision(0);
         user.setRole("USER");
 
         return userRepository.save(user);
@@ -48,10 +51,6 @@ public class UserService implements UserDetailsService {
                         )
                 );
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
-                .password(user.getPassword())
-                .roles(user.getRole())
-                .build();
+        return new AccountPrincipal(user);
     }
 }

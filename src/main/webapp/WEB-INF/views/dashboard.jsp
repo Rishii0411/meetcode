@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/globals.css">
     <link rel="stylesheet" href="${pageContext.request.contextPath}/css/dashboard.css">
 
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/profiles.css">
 </head>
 
 <body>
@@ -22,7 +23,7 @@
 
     <div class="welcome-section">
 
-        <h1>Welcome, ${user.username}!</h1>
+        <h1>Welcome, <c:out value="${user.username}"/>!</h1>
 
         <p>Here's an overview of your coding progress.</p>
 
@@ -208,20 +209,43 @@
 </div>
 
 
-    <div class="profile-card">
+    <div class="profile-card" id="profile">
 
         <h2>My Profile</h2>
 
         <p>
             <strong>Username:</strong>
-            ${user.username}
+            <c:out value="${user.username}"/>
         </p>
 
         <p>
             <strong>Email:</strong>
-            ${user.email}
+            <c:out value="${user.email}"/>
         </p>
 
+        <c:if test="${user.role eq 'USER'}">
+            <c:if test="${not empty deleteError}">
+                <p role="alert" class="profile-error"><c:out value="${deleteError}"/></p>
+            </c:if>
+            <button type="button" class="btn btn-danger"
+                    onclick="document.getElementById('delete-profile').showModal()">Delete profile</button>
+            <dialog id="delete-profile" aria-labelledby="delete-title">
+                <h2 id="delete-title">Permanently delete your profile?</h2>
+                <p>This removes your account, saved submissions, streak and ranking.
+                   You will be signed out. This cannot be undone.</p>
+                <form method="post" action="${pageContext.request.contextPath}/dashboard/delete">
+                    <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}">
+                    <label for="current-password">Current password</label>
+                    <input class="form-input" id="current-password" name="password" type="password"
+                           autocomplete="current-password" required>
+                    <div class="profile-buttons">
+                        <button type="button" class="btn btn-ghost" autofocus
+                                onclick="this.form.reset(); this.closest('dialog').close()">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete permanently</button>
+                    </div>
+                </form>
+            </dialog>
+        </c:if>
     </div>
 
 

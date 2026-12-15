@@ -2,6 +2,7 @@
 package com.rishabh.meetcode.controller;
 
 import com.rishabh.meetcode.model.Problem;
+import com.rishabh.meetcode.repo.UserRepository;
 import com.rishabh.meetcode.service.ProblemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -18,6 +19,7 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
 
+    private final UserRepository users;
     private final ProblemService problemService;
 
     @GetMapping("/dashboard")
@@ -28,6 +30,7 @@ public class AdminController {
 
         model.addAttribute("inactiveProblems", inactiveProblems);
 
+        model.addAttribute("members", users.findByRoleOrderByUsernameAsc("USER"));
         return "admin-dashboard";
 
     }

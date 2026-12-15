@@ -28,12 +28,17 @@
             if (error != null) {
         %>
         <div class="auth-error">
-            Incorrect username or password — please try again.
+            Check your username and password. If your account is inactive, contact an administrator.
         </div>
         <%
             }
         %>
 
+        <% if (request.getParameter("deleted") != null) { %>
+            <p class="auth-subheading" role="status">Your profile and submissions have been deleted.</p>
+        <% } else if (request.getParameter("expired") != null) { %>
+            <p class="auth-error" role="alert">Your session ended. If your account is inactive, contact an administrator.</p>
+        <% } %>
         <form class="auth-form"
               action="${pageContext.request.contextPath}/login"
               method="post">

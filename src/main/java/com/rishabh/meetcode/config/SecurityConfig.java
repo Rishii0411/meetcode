@@ -3,6 +3,8 @@ package com.rishabh.meetcode.config;
 
 import com.rishabh.meetcode.service.UserService;
 import jakarta.servlet.DispatcherType;
+import com.rishabh.meetcode.repo.UserRepository;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,6 +19,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
+    private final UserRepository users;
     private final UserService userService;
     private final PasswordEncoder passwordEncoder;
 
@@ -25,6 +28,7 @@ public class SecurityConfig {
             throws Exception {
 
         http
+                .addFilterBefore(new AccountFilter(users), AnonymousAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
 
                         .dispatcherTypeMatchers(DispatcherType.FORWARD).permitAll()
@@ -83,6 +87,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.POST, "/deleteproblem/**").hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.POST, "/dashboard/delete").hasRole("USER")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()

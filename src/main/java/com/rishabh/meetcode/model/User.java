@@ -33,4 +33,9 @@ public class User {
     @Column(nullable = false)
     private String role = "USER";
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean deactivated;
+
+    @Column(name = "access_revision", nullable = false, columnDefinition = "bigint default 0")
+    private long accessRevision;
 }

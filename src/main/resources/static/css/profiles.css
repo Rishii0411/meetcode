@@ -1,0 +1,33 @@
+#profile, #members { scroll-margin-top: 90px; }
+#profile .profile-error, #members .paused { color: #fda4af; }
+#delete-profile {
+    margin: auto;
+    width: min(440px, 94vw);
+    padding: 24px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    border-radius: 16px;
+    text-align: left;
+}
+#delete-profile::backdrop { background: rgb(0 0 0 / 72%); }
+#delete-profile p, #members p { color: var(--text-2); margin: 10px 0 18px; }
+#delete-profile input[type=password] { margin: 8px 0 20px; width: 100%; }
+.profile-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+#members { margin-bottom: 24px; }
+#members .member-list { max-height: 380px; overflow: auto; }
+#members .member-row {
+    display: grid;
+    grid-template-columns: 1fr 85px 160px;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 4px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+}
+#members strong { overflow-wrap: anywhere; }
+#members .enabled, #members [role=status] { color: var(--success); }
+@media (max-width: 540px) {
+    #members .member-row { grid-template-columns: 1fr auto; }
+    #members .member-row button { grid-column: span 2; }
+}

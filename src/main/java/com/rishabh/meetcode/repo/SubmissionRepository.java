@@ -38,6 +38,10 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
             @Param("difficulty") String difficulty
     );
 
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("delete from Submission s where s.user.id = :userId")
+    void deleteForAccount(@Param("userId") Long userId);
+
     long countByUser_Id(Long userId);
 
     long countByUser_IdAndVerdict(Long userId, String accepted);
