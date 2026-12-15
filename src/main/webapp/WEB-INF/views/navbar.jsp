@@ -40,6 +40,9 @@
 
                 <div class="mc-nav-left">
                     <div class="mc-nav-links">
+                        <% if (isLoggedIn) { %>
+                            <a href="${pageContext.request.contextPath}/leaderboard" class="mc-nav-option">RANKS</a>
+                        <% } %>
 
                         <% if (navbarisAdmin) { %>
 
