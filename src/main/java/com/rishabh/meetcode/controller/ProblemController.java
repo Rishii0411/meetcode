@@ -10,6 +10,8 @@ import com.rishabh.meetcode.service.ProblemService;
 import com.rishabh.meetcode.service.SubmissionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -158,6 +160,13 @@ public class ProblemController {
         );
     }
 
+
+    @GetMapping("/submission-session")
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> submissionSession(Authentication auth, CsrfToken csrf) {
+        if (auth == null || !auth.isAuthenticated()) return ResponseEntity.status(401).build();
+        return ResponseEntity.ok(Map.of("token", csrf.getToken()));
+    }
 
     @PostMapping("/{id}/submit")
     @ResponseBody

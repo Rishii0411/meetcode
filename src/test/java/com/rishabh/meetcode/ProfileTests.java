@@ -52,6 +52,20 @@ class ProfileTests {
     }
 
     @Test
+    void guestCannotSubmitEvenWithValidCsrf() throws Exception {
+        mvc.perform(get("/problems/submission-session")).andExpect(status().isUnauthorized());
+        var session = login(create("submitter", "USER"));
+        mvc.perform(get("/problems/submission-session").session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.token").isNotEmpty());
+        long before = submissions.count();
+        mvc.perform(post("/problems/2/submit").with(csrf())
+                        .contentType("application/json").content("{\"code\":\"class Solution {}\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(result -> assertNull(result.getHandler()));
+        assertEquals(before, submissions.count());
+    }
+
+    @Test
     void onlyOwnerCanDeleteAndOldSessionsCannotInheritReusedNames() throws Exception {
         var owner = create("owner", "USER");
         var other = create("other", "USER");

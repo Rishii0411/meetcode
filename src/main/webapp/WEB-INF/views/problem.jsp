@@ -48,6 +48,16 @@
 
 <%@ include file="navbar.jsp" %>
 
+<dialog id="submit-login" aria-labelledby="submit-login-title">
+    <h2 id="submit-login-title">Please log in to submit</h2>
+    <p>You can still run your code with custom input. Sign in using the new tab, then return here and click Submit again.</p>
+    <form method="dialog">
+        <button class="btn btn-ghost" autofocus>Keep coding</button>
+        <a id="submit-sign-in" class="btn btn-primary" href="${pageContext.request.contextPath}/login"
+           target="_blank" rel="noopener">Log in ↗</a>
+    </form>
+</dialog>
+
 <div class="lc-problem-page">
 
     <section class="problem-panel">
@@ -460,20 +470,36 @@ function generateParameterInputs() {
 
 
 
+    const loginPrompt = document.getElementById("submit-login");
+    let signedIn = <%= isLoggedIn %>;
+    let checkSession = false;
+    document.getElementById("submit-sign-in").addEventListener("click", () => {
+        checkSession = true;
+        loginPrompt.close();
+    });
+
     document.getElementById("submitBtn").addEventListener("click", async function () {
-
-        const code = window.codeEditor.getValue();
-
         const outputElement = document.getElementById("output");
-
-        const submitButton = document.getElementById("submitBtn");
-
+        const submitButton = this;
         submitButton.disabled = true;
-
-        outputElement.textContent = "Running all test cases...";
-
         try {
+            // A login in another tab rotates the CSRF token. Keep the current editor intact.
+            if (checkSession) {
+                const session = await fetch(contextPath + "/problems/submission-session", { cache: "no-store" });
+                if (session.ok && !session.redirected) {
+                    const data = await session.json();
+                    document.querySelector('meta[name="_csrf"]').content = data.token;
+                    signedIn = true;
+                    checkSession = false;
+                }
+            }
+            if (!signedIn) {
+                loginPrompt.showModal();
+                return;
+            }
 
+            const code = window.codeEditor.getValue();
+            outputElement.textContent = "Running all test cases...";
             const response = await fetch(
                 contextPath + "/problems/" + problemId + "/submit",
                 {
@@ -487,6 +513,13 @@ function generateParameterInputs() {
                 }
             );
 
+            if (response.status === 401 || response.status === 403 ||
+                    (response.redirected && new URL(response.url).pathname === contextPath + "/login")) {
+                signedIn = false;
+                outputElement.textContent = "Please log in to submit.";
+                loginPrompt.showModal();
+                return;
+            }
             if (!response.ok) {
                 throw new Error("Server returned status " + response.status);
             }
